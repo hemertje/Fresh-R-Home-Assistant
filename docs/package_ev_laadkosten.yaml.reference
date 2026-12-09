@@ -201,6 +201,78 @@ input_number:
     icon: mdi:counter
     initial: 0
 
+  # Backfill uit recorder statistics (change) van sensor.ev_kosten_net_cum_eur.
+  # Utility_meter heeft geen last_period-set; seed tot eerste echte maandreset.
+  ev_kosten_vorige_maand_seed:
+    name: EV kosten vorige maand seed
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:seed
+    initial: 143.89
+
+  ev_kosten_2026_06:
+    name: EV kosten 2026-06
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 37.93
+
+  ev_kosten_2026_07:
+    name: EV kosten 2026-07
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 55.47
+
+  ev_kosten_2026_08:
+    name: EV kosten 2026-08
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 28.19
+
+  ev_kosten_2026_09:
+    name: EV kosten 2026-09
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 46.37
+
+  ev_kosten_2026_10:
+    name: EV kosten 2026-10
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 44.22
+
+  ev_kosten_2026_11:
+    name: EV kosten 2026-11
+    min: 0
+    max: 50000
+    step: 0.01
+    mode: box
+    unit_of_measurement: EUR
+    icon: mdi:calendar-month
+    initial: 143.89
+
 template:
   - sensor:
       - name: EV geladen thuis sinds start
@@ -566,6 +638,95 @@ template:
             0
           {% endif %}
 
+      # --- Maandrapport (kalendermaand) ---
+      - name: EV baten deze maand
+        unique_id: ev_baten_deze_maand_eur
+        unit_of_measurement: EUR
+        device_class: monetary
+        icon: mdi:cash-plus
+        state: >-
+          {% set kwh = states('sensor.ev_laden_maandelijks_meter') | float(0) %}
+          {% set rate = states('input_number.ev_vergoeding_per_kwh') | float(0.3) %}
+          {{ (kwh * rate) | round(2) }}
+
+      - name: EV netto deze maand
+        unique_id: ev_netto_deze_maand_eur
+        unit_of_measurement: EUR
+        device_class: monetary
+        icon: mdi:scale-balance
+        state: >-
+          {% set baten = states('sensor.ev_baten_deze_maand') | float(0) %}
+          {% set kosten = states('sensor.ev_kosten_maandelijks') | float(0) %}
+          {{ (baten - kosten) | round(2) }}
+
+      - name: EV gem. prijs deze maand
+        unique_id: ev_gem_prijs_deze_maand
+        unit_of_measurement: EUR/kWh
+        device_class: monetary
+        icon: mdi:currency-eur
+        state: >-
+          {% set kwh = states('sensor.ev_laden_maandelijks_meter') | float(0) %}
+          {% set kosten = states('sensor.ev_kosten_maandelijks') | float(0) %}
+          {% if kwh > 0.01 %}
+            {{ (kosten / kwh) | round(5) }}
+          {% else %}
+            0
+          {% endif %}
+
+      - name: EV kWh vorige maand
+        unique_id: ev_kwh_vorige_maand
+        unit_of_measurement: kWh
+        device_class: energy
+        icon: mdi:ev-station
+        state: >-
+          {{ state_attr('sensor.ev_laden_maandelijks_meter', 'last_period') | float(0) | round(2) }}
+
+      - name: EV kosten vorige maand
+        unique_id: ev_kosten_vorige_maand_eur
+        unit_of_measurement: EUR
+        device_class: monetary
+        icon: mdi:flash
+        state: >-
+          {% set lp = state_attr('sensor.ev_kosten_maandelijks', 'last_period') | float(0) %}
+          {% set seed = states('input_number.ev_kosten_vorige_maand_seed') | float(0) %}
+          {{ (lp if lp > 0.01 else seed) | round(2) }}
+
+      - name: EV baten vorige maand
+        unique_id: ev_baten_vorige_maand_eur
+        unit_of_measurement: EUR
+        device_class: monetary
+        icon: mdi:cash-plus
+        state: >-
+          {% set kwh = state_attr('sensor.ev_laden_maandelijks_meter', 'last_period') | float(0) %}
+          {% set rate = states('input_number.ev_vergoeding_per_kwh') | float(0.3) %}
+          {{ (kwh * rate) | round(2) }}
+
+      - name: EV netto vorige maand
+        unique_id: ev_netto_vorige_maand_eur
+        unit_of_measurement: EUR
+        device_class: monetary
+        icon: mdi:scale-balance
+        state: >-
+          {% set baten = states('sensor.ev_baten_vorige_maand') | float(0) %}
+          {% set kosten = states('sensor.ev_kosten_vorige_maand') | float(0) %}
+          {{ (baten - kosten) | round(2) }}
+
+      - name: EV gem. prijs vorige maand
+        unique_id: ev_gem_prijs_vorige_maand
+        unit_of_measurement: EUR/kWh
+        device_class: monetary
+        icon: mdi:currency-eur
+        state: >-
+          {% set kwh = state_attr('sensor.ev_laden_maandelijks_meter', 'last_period') | float(0) %}
+          {% set lp = state_attr('sensor.ev_kosten_maandelijks', 'last_period') | float(0) %}
+          {% set seed = states('input_number.ev_kosten_vorige_maand_seed') | float(0) %}
+          {% set kosten = lp if lp > 0.01 else seed %}
+          {% if kwh > 0.01 %}
+            {{ (kosten / kwh) | round(5) }}
+          {% else %}
+            0
+          {% endif %}
+
       - name: EV gem. prijs kWh totaal
         unique_id: ev_gem_prijs_kwh_totaal
         unit_of_measurement: EUR/kWh
@@ -670,6 +831,7 @@ utility_meter:
     source: sensor.thuislader_jeroen_meterwaarde
     name: EV laden maandelijks (meter)
     cycle: monthly
+  # EV kosten maandelijks: utility_meter-helper (UI) op sensor.ev_kosten_net_cum_eur
 
 automation:
   - id: ev_laadprijs_sample
