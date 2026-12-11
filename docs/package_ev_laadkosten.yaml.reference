@@ -201,77 +201,8 @@ input_number:
     icon: mdi:counter
     initial: 0
 
-  # Backfill uit recorder statistics (change) van sensor.ev_kosten_net_cum_eur.
-  # Utility_meter heeft geen last_period-set; seed tot eerste echte maandreset.
-  ev_kosten_vorige_maand_seed:
-    name: EV kosten vorige maand seed
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:seed
-    initial: 143.89
-
-  ev_kosten_2026_06:
-    name: EV kosten 2026-06
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 37.93
-
-  ev_kosten_2026_07:
-    name: EV kosten 2026-07
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 55.47
-
-  ev_kosten_2026_08:
-    name: EV kosten 2026-08
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 28.19
-
-  ev_kosten_2026_09:
-    name: EV kosten 2026-09
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 46.37
-
-  ev_kosten_2026_10:
-    name: EV kosten 2026-10
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 44.22
-
-  ev_kosten_2026_11:
-    name: EV kosten 2026-11
-    min: 0
-    max: 50000
-    step: 0.01
-    mode: box
-    unit_of_measurement: EUR
-    icon: mdi:calendar-month
-    initial: 143.89
+  # Maandkosten-backfill: UI helpers input_number.ev_kosten_2026_XX +
+  # input_number.ev_kosten_vorige_maand_seed (niet in YAML — voorkomt dubbel id).
 
 template:
   - sensor:
